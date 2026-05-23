@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Upcoming Events - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-calendar-event"></i> Upcoming Events</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Name</th>
+                        <th>Time</th>
+                        <th>Location</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for event in events %}
+                    <tr>
+                        <td>{{ event.event_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <a href="{{ url_for('events.view_event', id=event.id) }}">{{ event.name }}</a>
+                        </td>
+                        <td>{{ event.start_time.strftime('%H:%M') }}</td>
+                        <td>{{ event.location or '-' }}</td>
+                        <td>
+                            {% if event.status == 'upcoming' %}
+                            <span class="badge bg-info">Upcoming</span>
+                            {% elif event.status == 'ongoing' %}
+                            <span class="badge bg-success">Ongoing</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ event.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('events.view_event', id=event.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="bi bi-calendar-event fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No upcoming events</p>
+                            <a href="{{ url_for('events.add_event') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Add Event
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

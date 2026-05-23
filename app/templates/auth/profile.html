@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block title %}My Profile - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-person"></i> My Profile</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">User Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Username:</strong> {{ current_user.username }}</p>
+                <p><strong>Full Name:</strong> {{ current_user.full_name or 'Not set' }}</p>
+                <p><strong>Email:</strong> {{ current_user.email }}</p>
+                <p><strong>Phone:</strong> {{ current_user.phone or 'Not set' }}</p>
+                <p><strong>Role:</strong> 
+                    {% if current_user.role == 'super_admin' %}
+                    <span class="badge bg-danger">Super Admin</span>
+                    {% elif current_user.role == 'admin' %}
+                    <span class="badge bg-primary">Admin</span>
+                    {% elif current_user.role == 'pastor' %}
+                    <span class="badge bg-success">Pastor</span>
+                    {% elif current_user.role == 'secretary' %}
+                    <span class="badge bg-info">Secretary</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ current_user.role }}</span>
+                    {% endif %}
+                </p>
+                <p><strong>Status:</strong> 
+                    {% if current_user.is_active %}
+                    <span class="badge bg-success">Active</span>
+                    {% else %}
+                    <span class="badge bg-secondary">Inactive</span>
+                    {% endif %}
+                </p>
+                <p><strong>Member Since:</strong> {{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Church Information</h5>
+            </div>
+            <div class="card-body">
+                {% if current_user.church %}
+                <p><strong>Church:</strong> {{ current_user.church.name }}</p>
+                <p><strong>Code:</strong> {{ current_user.church.code }}</p>
+                <p><strong>Location:</strong> 
+                    {% if current_user.church.city %}{{ current_user.church.city }}{% endif %}
+                    {% if current_user.church.region %}, {{ current_user.church.region }}{% endif %}
+                </p>
+                {% elif current_user.can_access_all_churches %}
+                <p><strong>Access:</strong> All Churches (Super Admin)</p>
+                {% else %}
+                <p class="text-muted">No church assigned</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('auth.change_password') }}" class="btn btn-primary w-100 mb-2">
+                    <i class="bi bi-key"></i> Change Password
+                </a>
+                <a href="{{ url_for('main.church_profile') }}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-building"></i> Church Profile
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

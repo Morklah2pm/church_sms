@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-graph-up"></i> Reports Dashboard</h1>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Church Overview</h5>
+            </div>
+            <div class="card-body">
+                {% if church %}
+                <h4>{{ church.name }}</h4>
+                <p class="text-muted">
+                    {% if church.city %}{{ church.city }}, {% endif %}{{ church.region or 'N/A' }}
+                </p>
+                <p><strong>Code:</strong> {{ church.code }}</p>
+                <p><strong>Pastor:</strong> {{ church.pastor_name or 'Not specified' }}</p>
+                {% else %}
+                <p class="text-muted">No church selected</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if church %}
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stats-card primary">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ church.members.count() }}</h3>
+                <small class="text-muted">Total Members</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card success">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ church.events.count() }}</h3>
+                <small class="text-muted">Total Events</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card info">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ church.users.count() }}</h3>
+                <small class="text-muted">Total Users</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Links</h5>
+            </div>
+            <div class="card-body">
+                <div class="list-group">
+                    <a href="{{ url_for('finance.finance_report') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-cash"></i> Finance Reports
+                    </a>
+                    <a href="{{ url_for('attendance.attendance_report') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-people"></i> Attendance Reports
+                    </a>
+                    <a href="{{ url_for('members.list_members') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-person-lines-fill"></i> Member Reports
+                    </a>
+                    <a href="{{ url_for('events.list_events') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-calendar-event"></i> Event Reports
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Subscription Status</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Plan:</strong> {{ church.subscription_plan|title }}</p>
+                <p><strong>Status:</strong> 
+                    {% if church.subscription_status == 'active' %}
+                    <span class="badge bg-success">Active</span>
+                    {% elif church.subscription_status == 'expired' %}
+                    <span class="badge bg-warning">Expired</span>
+                    {% else %}
+                    <span class="badge bg-secondary">{{ church.subscription_status|title }}</span>
+                    {% endif %}
+                </p>
+                <p><strong>SMS Used:</strong> {{ church.sms_used_this_month }} / {{ church.monthly_sms_limit }}</p>
+                <a href="{{ url_for('main.subscription') }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-gear"></i> Manage Subscription
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

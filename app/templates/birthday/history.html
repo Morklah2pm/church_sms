@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Birthday Messages History - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-chat-dots"></i> Birthday Messages History</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Member</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for message in messages %}
+                    <tr>
+                        <td>{{ message.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ message.member.full_name }}</td>
+                        <td>{{ message.message_body[:50] }}{% if message.message_body|length > 50 %}...{% endif %}</td>
+                        <td>
+                            {% if message.status == 'delivered' %}
+                            <span class="badge bg-success">Delivered</span>
+                            {% elif message.status == 'failed' %}
+                            <span class="badge bg-danger">Failed</span>
+                            {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center py-4">
+                            <i class="bi bi-chat-dots fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No birthday messages sent yet</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

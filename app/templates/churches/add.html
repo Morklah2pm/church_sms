@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Add Church - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-building"></i> Add Church</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="name" class="form-label">Church Name *</label>
+                    <input type="text" class="form-control" id="name" name="name" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="code" class="form-label">Church Code *</label>
+                    <input type="text" class="form-control" id="code" name="code" 
+                           placeholder="e.g., HQ, ACCRA, KUMASI" required>
+                    <small class="text-muted">Unique identifier for the church</small>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="address" class="form-label">Address</label>
+                    <textarea class="form-control" id="address" name="address" rows="2"></textarea>
+                </div>
+                <div class="col-md-3">
+                    <label for="city" class="form-label">City</label>
+                    <input type="text" class="form-control" id="city" name="city">
+                </div>
+                <div class="col-md-3">
+                    <label for="region" class="form-label">Region</label>
+                    <input type="text" class="form-control" id="region" name="region">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="phone" class="form-label">Phone Number</label>
+                    <input type="tel" class="form-control" id="phone" name="phone" 
+                           placeholder="e.g., +233501234567">
+                </div>
+                <div class="col-md-6">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" name="email">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="pastor_name" class="form-label">Pastor's Name</label>
+                    <input type="text" class="form-control" id="pastor_name" name="pastor_name">
+                </div>
+                <div class="col-md-6">
+                    <label for="pastor_phone" class="form-label">Pastor Phone</label>
+                    <input type="tel" class="form-control" id="pastor_phone" name="pastor_phone">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="parent_church_id" class="form-label">Parent Church</label>
+                    <select class="form-select" id="parent_church_id" name="parent_church_id">
+                        <option value="">-- No Parent (Headquarters) --</option>
+                        {% for parent in parent_churches %}
+                        <option value="{{ parent.id }}">{{ parent.name }} ({{ parent.code }})</option>
+                        {% endfor %}
+                    </select>
+                    <small class="text-muted">Select if this is a branch church</small>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('main.churches') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Churches
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Add Church
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

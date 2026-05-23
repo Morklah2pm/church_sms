@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Churches - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-building"></i> Churches</h1>
+    <a href="{{ url_for('main.add_church') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Church
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stats-card primary">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ churches|length }}</h3>
+                <small class="text-muted">Total Churches</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card success">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ churches|selectattr('is_active')|list|length }}</h3>
+                <small class="text-muted">Active Churches</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card info">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ churches|selectattr('is_headquarters')|list|length }}</h3>
+                <small class="text-muted">Headquarters</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Churches Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>Pastor</th>
+                        <th>Contact</th>
+                        <th>Members</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for church in churches %}
+                    <tr>
+                        <td><strong>{{ church.code }}</strong></td>
+                        <td>
+                            {{ church.name }}
+                            {% if church.is_headquarters %}
+                            <span class="badge bg-warning ms-1">HQ</span>
+                            {% endif %}
+                            {% if church.parent_church %}
+                            <span class="badge bg-info ms-1">Branch</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if church.city %}{{ church.city }}{% endif %}
+                            {% if church.region %}, {{ church.region }}{% endif %}
+                            {% if not church.city and not church.region %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if church.pastor_name %}
+                            {{ church.pastor_name }}
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if church.phone %}
+                            <a href="tel:{{ church.phone }}">{{ church.phone }}</a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ church.members.count() }}</span>
+                        </td>
+                        <td>
+                            {% if church.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                            {% if church.subscription_status == 'active' %}
+                            <span class="badge bg-info">{{ church.subscription_plan|title }}</span>
+                            {% elif church.subscription_status == 'expired' %}
+                            <span class="badge bg-warning">Expired</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('main.edit_church', id=church.id) }}" 
+                                   class="btn btn-outline-warning" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('main.church_profile', id=church.id) }}" 
+                                   class="btn btn-outline-primary" title="View Profile">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                {% if church.is_active %}
+                                <a href="{{ url_for('main.deactivate_church', id=church.id) }}" 
+                                   class="btn btn-outline-danger" title="Deactivate"
+                                   onclick="return confirm('Deactivate {{ church.name }}?');">
+                                    <i class="bi bi-person-x"></i>
+                                </a>
+                                {% else %}
+                                <a href="{{ url_for('main.activate_church', id=church.id) }}" 
+                                   class="btn btn-outline-success" title="Activate">
+                                    <i class="bi bi-check-circle"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <i class="bi bi-building fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No churches found</p>
+                            <a href="{{ url_for('main.add_church') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Add First Church
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Add Event - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-calendar-plus"></i> Add New Event</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('events.add_event') }}">
+            <div class="row">
+                <div class="col-md-8">
+                    <h5 class="text-primary mb-3">Event Details</h5>
+                    
+                    <div class="mb-3">
+                        <label for="title" class="form-label">Event Title *</label>
+                        <input type="text" class="form-control" id="title" name="title" required
+                               placeholder="e.g., Annual Thanksgiving Service">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="3"
+                                  placeholder="Event description..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="event_date" class="form-label">Event Date *</label>
+                            <input type="date" class="form-control" id="event_date" name="event_date" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="event_time" class="form-label">Start Time *</label>
+                            <input type="time" class="form-control" id="event_time" name="event_time" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="end_date" class="form-label">End Date</label>
+                            <input type="date" class="form-control" id="end_date" name="end_date">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="end_time" class="form-label">End Time</label>
+                            <input type="time" class="form-control" id="end_time" name="end_time">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="location" class="form-label">Location</label>
+                            <input type="text" class="form-control" id="location" name="location"
+                                   placeholder="e.g., Main Auditorium">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="event_type" class="form-label">Event Type</label>
+                            <select class="form-select" id="event_type" name="event_type">
+                                <option value="">Select Type</option>
+                                <option value="Service">Service</option>
+                                <option value="Meeting">Meeting</option>
+                                <option value="Conference">Conference</option>
+                                <option value="Crusade">Crusade</option>
+                                <option value="Special Event">Special Event</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="target_attendance" class="form-label">Target Attendance</label>
+                        <input type="number" class="form-control" id="target_attendance" name="target_attendance"
+                               placeholder="Expected number of attendees">
+                    </div>
+                </div>
+                
+                <div class="col-md-4">
+                    <h5 class="text-primary mb-3">Notifications</h5>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="send_reminder" name="send_reminder" checked>
+                                <label class="form-check-label" for="send_reminder">
+                                    <strong>Send Reminder</strong>
+                                </label>
+                            </div>
+                            <div class="mb-3">
+                                <label for="reminder_days_before" class="form-label">Days before event</label>
+                                <input type="number" class="form-control" id="reminder_days_before" 
+                                       name="reminder_days_before" value="1" min="1">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" id="countdown_enabled" name="countdown_enabled">
+                                <label class="form-check-label" for="countdown_enabled">
+                                    <strong>Enable Countdown</strong>
+                                </label>
+                            </div>
+                            <div class="mb-3">
+                                <label for="countdown_intervals" class="form-label">Countdown days</label>
+                                <input type="text" class="form-control" id="countdown_intervals" 
+                                       name="countdown_intervals" placeholder="e.g., 7,3,1">
+                                <small class="text-muted">Comma-separated days before event</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="notify_on_start" name="notify_on_start" checked>
+                                <label class="form-check-label" for="notify_on_start">
+                                    <strong>Notify When Event Starts</strong>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="custom_message" class="form-label">Custom Message (Optional)</label>
+                        <textarea class="form-control" id="custom_message" name="custom_message" rows="4"
+                                  placeholder="Custom message for this event..."></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <hr>
+            
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('events.list_events') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-calendar-plus"></i> Create Event
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

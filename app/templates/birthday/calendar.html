@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+
+{% block title %}Birthday Calendar - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-cake2"></i> Birthday Calendar - {{ year }}</h1>
+    <div>
+        <a href="{{ url_for('birthday.birthday_calendar', year=year-1) }}" class="btn btn-outline-secondary">< Previous</a>
+        <a href="{{ url_for('birthday.birthday_calendar', year=year+1) }}" class="btn btn-outline-secondary">Next ></a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>January</th>
+                        <th>February</th>
+                        <th>March</th>
+                        <th>April</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        {% for month in range(1, 5) %}
+                        <td valign="top" style="min-height: 150px;">
+                            <strong>{{ ['January', 'February', 'March', 'April'][month-1] }}</strong>
+                            <hr class="my-1">
+                            {% set ns = namespace(found=false) %}
+                            {% for (m, d), members in birthdays_by_day.items() %}
+                                {% if m == month %}
+                                    {% set ns.found = true %}
+                                    {% for member in members %}
+                                        <div class="mb-1 small">
+                                            <span class="badge bg-primary">{{ d }}</span> {{ member.full_name }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                            {% if not ns.found %}
+                                <small class="text-muted">No birthdays</small>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+                <thead class="table-dark">
+                    <tr>
+                        <th>May</th>
+                        <th>June</th>
+                        <th>July</th>
+                        <th>August</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        {% for month in range(5, 9) %}
+                        <td valign="top" style="min-height: 150px;">
+                            <strong>{{ ['May', 'June', 'July', 'August'][month-5] }}</strong>
+                            <hr class="my-1">
+                            {% set ns = namespace(found=false) %}
+                            {% for (m, d), members in birthdays_by_day.items() %}
+                                {% if m == month %}
+                                    {% set ns.found = true %}
+                                    {% for member in members %}
+                                        <div class="mb-1 small">
+                                            <span class="badge bg-primary">{{ d }}</span> {{ member.full_name }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                            {% if not ns.found %}
+                                <small class="text-muted">No birthdays</small>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+                <thead class="table-dark">
+                    <tr>
+                        <th>September</th>
+                        <th>October</th>
+                        <th>November</th>
+                        <th>December</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        {% for month in range(9, 13) %}
+                        <td valign="top" style="min-height: 150px;">
+                            <strong>{{ ['September', 'October', 'November', 'December'][month-9] }}</strong>
+                            <hr class="my-1">
+                            {% set ns = namespace(found=false) %}
+                            {% for (m, d), members in birthdays_by_day.items() %}
+                                {% if m == month %}
+                                    {% set ns.found = true %}
+                                    {% for member in members %}
+                                        <div class="mb-1 small">
+                                            <span class="badge bg-primary">{{ d }}</span> {{ member.full_name }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endfor %}
+                            {% if not ns.found %}
+                                <small class="text-muted">No birthdays</small>
+                            {% endif %}
+                        </td>
+                        {% endfor %}
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

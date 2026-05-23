@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}Members - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-people"></i> Members</h1>
+    <div>
+        <a href="{{ url_for('members.import_members') }}" class="btn btn-outline-primary me-2">
+            <i class="bi bi-upload"></i> Import
+        </a>
+        <a href="{{ url_for('members.export_members') }}" class="btn btn-outline-success me-2">
+            <i class="bi bi-download"></i> Export
+        </a>
+        <a href="{{ url_for('members.add_member') }}" class="btn btn-primary">
+            <i class="bi bi-person-plus"></i> Add Member
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card stats-card primary">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ total }}</h3>
+                <small class="text-muted">Total Members</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card info">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ males }}</h3>
+                <small class="text-muted">Males</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card danger">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ females }}</h3>
+                <small class="text-muted">Females</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stats-card warning">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ children }}</h3>
+                <small class="text-muted">Children</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <input type="text" class="form-control" name="search" placeholder="Search name, phone, ID..." 
+                       value="{{ request.args.get('search', '') }}">
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="gender">
+                    <option value="">All Genders</option>
+                    <option value="Male" {% if request.args.get('gender') == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if request.args.get('gender') == 'Female' %}selected{% endif %}>Female</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select class="form-select" name="category">
+                    <option value="">All Categories</option>
+                    <option value="Adult" {% if request.args.get('category') == 'Adult' %}selected{% endif %}>Adult</option>
+                    <option value="Youth" {% if request.args.get('category') == 'Youth' %}selected{% endif %}>Youth</option>
+                    <option value="Child" {% if request.args.get('category') == 'Child' %}selected{% endif %}>Child</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+            <div class="col-md-2">
+                <a href="{{ url_for('members.list_members') }}" class="btn btn-outline-secondary w-100">
+                    <i class="bi bi-x-circle"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Members Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Gender</th>
+                        <th>Category</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for member in members %}
+                    <tr>
+                        <td>{{ member.member_id }}</td>
+                        <td>
+                            <a href="{{ url_for('members.view_member', id=member.id) }}">
+                                {{ member.full_name }}
+                            </a>
+                            {% if member.is_birthday_today %}
+                            <span class="badge bg-warning ms-1"><i class="bi bi-cake2"></i></span>
+                            {% endif %}
+                        </td>
+                        <td>{{ member.phone_number }}</td>
+                        <td>
+                            {% if member.gender == 'Male' %}
+                            <span class="badge bg-info">Male</span>
+                            {% else %}
+                            <span class="badge bg-danger">Female</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ member.category }}</td>
+                        <td>
+                            {% if member.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('members.view_member', id=member.id) }}" 
+                                   class="btn btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('members.edit_member', id=member.id) }}" 
+                                   class="btn btn-outline-warning" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if member.is_active %}
+                                <a href="{{ url_for('members.delete_member', id=member.id) }}" 
+                                   class="btn btn-outline-danger" title="Deactivate"
+                                   onclick="return confirm('Deactivate {{ member.full_name }}?');">
+                                    <i class="bi bi-person-x"></i>
+                                </a>
+                                {% else %}
+                                <a href="{{ url_for('members.restore_member', id=member.id) }}" 
+                                   class="btn btn-outline-success" title="Restore">
+                                    <i class="bi bi-person-check"></i>
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <i class="bi bi-people fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No members found</p>
+                            <a href="{{ url_for('members.add_member') }}" class="btn btn-primary">
+                                <i class="bi bi-person-plus"></i> Add First Member
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

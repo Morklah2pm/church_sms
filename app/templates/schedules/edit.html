@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Schedule - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clock"></i> Edit Service Schedule</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="name" class="form-label">Schedule Name *</label>
+                    <input type="text" class="form-control" id="name" name="name" 
+                           value="{{ schedule.name }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="day_of_week" class="form-label">Day of Week *</label>
+                    <select class="form-select" id="day_of_week" name="day_of_week" required>
+                        <option value="0" {% if schedule.day_of_week == 0 %}selected{% endif %}>Sunday</option>
+                        <option value="1" {% if schedule.day_of_week == 1 %}selected{% endif %}>Monday</option>
+                        <option value="2" {% if schedule.day_of_week == 2 %}selected{% endif %}>Tuesday</option>
+                        <option value="3" {% if schedule.day_of_week == 3 %}selected{% endif %}>Wednesday</option>
+                        <option value="4" {% if schedule.day_of_week == 4 %}selected{% endif %}>Thursday</option>
+                        <option value="5" {% if schedule.day_of_week == 5 %}selected{% endif %}>Friday</option>
+                        <option value="6" {% if schedule.day_of_week == 6 %}selected{% endif %}>Saturday</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="start_time" class="form-label">Start Time *</label>
+                    <input type="time" class="form-control" id="start_time" name="start_time" 
+                           value="{{ schedule.start_time.strftime('%H:%M') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="end_time" class="form-label">End Time *</label>
+                    <input type="time" class="form-control" id="end_time" name="end_time" 
+                           value="{{ schedule.end_time.strftime('%H:%M') }}" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="send_reminder" name="send_reminder" 
+                               {% if schedule.send_reminder %}checked{% endif %}>
+                        <label class="form-check-label" for="send_reminder">
+                            <strong>Send SMS Reminder</strong>
+                        </label>
+                        <small class="d-block text-muted">Send reminder to members before service</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label for="reminder_hours_before" class="form-label">Remind Hours Before</label>
+                    <input type="number" class="form-control" id="reminder_hours_before" name="reminder_hours_before" 
+                           value="{{ schedule.reminder_hours_before or 2 }}" min="1" max="24">
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('main.service_schedules') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Schedules
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Update Schedule
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

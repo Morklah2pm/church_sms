@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance Details - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-people"></i> Attendance Details</h1>
+    <div>
+        <a href="{{ url_for('attendance.edit_summary', id=summary.id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Service Information</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Date:</strong> {{ summary.service_date.strftime('%Y-%m-%d') }}</p>
+                <p><strong>Service:</strong> {{ summary.service_schedule.name if summary.service_schedule else 'N/A' }}</p>
+                <p><strong>Time:</strong> 
+                    {% if summary.service_schedule %}
+                    {{ summary.service_schedule.start_time.strftime('%H:%M') }} - {{ summary.service_schedule.end_time.strftime('%H:%M') }}
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <div class="card stats-card primary">
+            <div class="card-body text-center">
+                <h3>{{ summary.male_count }}</h3>
+                <small class="text-muted">Male</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card danger">
+            <div class="card-body text-center">
+                <h3>{{ summary.female_count }}</h3>
+                <small class="text-muted">Female</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card success">
+            <div class="card-body text-center">
+                <h3>{{ summary.total_count }}</h3>
+                <small class="text-muted">Total</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="mt-4">
+    <a href="{{ url_for('attendance.list') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Attendance
+    </a>
+</div>
+{% endblock %}

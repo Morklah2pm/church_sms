@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-clipboard-check"></i> Attendance Records</h1>
+    <div>
+        <a href="{{ url_for('attendance.individual_attendance') }}" class="btn btn-outline-primary me-2">
+            <i class="bi bi-person-check"></i> Individual
+        </a>
+        <a href="{{ url_for('attendance.record_attendance') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Record Attendance
+        </a>
+    </div>
+</div>
+
+<!-- Filter -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Date</label>
+                <input type="date" class="form-control" name="date" value="{{ filter_date }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Service Type</label>
+                <select class="form-select" name="service_type">
+                    <option value="">All Services</option>
+                    {% for schedule in service_schedules %}
+                    <option value="{{ schedule.name }}">{{ schedule.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary me-2">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+                <a href="{{ url_for('attendance.list_attendance') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-x-circle"></i> Clear
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Attendance Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Service</th>
+                        <th class="text-center">Males</th>
+                        <th class="text-center">Females</th>
+                        <th class="text-center">Children</th>
+                        <th class="text-center">Total</th>
+                        <th class="text-center">First Timers</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for summary in summaries %}
+                    <tr>
+                        <td>{{ summary.attendance_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ summary.service_type or '-' }}</td>
+                        <td class="text-center text-info">{{ summary.total_males }}</td>
+                        <td class="text-center text-danger">{{ summary.total_females }}</td>
+                        <td class="text-center text-warning">{{ summary.total_children }}</td>
+                        <td class="text-center"><strong>{{ summary.total_attendance }}</strong></td>
+                        <td class="text-center">{{ summary.first_timers or 0 }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('attendance.view_attendance', id=summary.id) }}" 
+                                   class="btn btn-outline-primary" title="View">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <a href="{{ url_for('attendance.edit_attendance', id=summary.id) }}" 
+                                   class="btn btn-outline-warning" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                <a href="{{ url_for('attendance.delete_attendance', id=summary.id) }}" 
+                                   class="btn btn-outline-danger" title="Delete"
+                                   onclick="return confirm('Delete this attendance record?');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <i class="bi bi-clipboard fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No attendance records found</p>
+                            <a href="{{ url_for('attendance.record_attendance') }}" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Record First Attendance
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Stats -->
+{% if summaries %}
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-graph-up"></i> Quick Stats
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('attendance.attendance_report') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-file-earmark-bar-graph"></i> View Full Report
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

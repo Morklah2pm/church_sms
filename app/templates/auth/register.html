@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Church SMS System{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(rgba(30, 60, 114, 0.3), rgba(42, 82, 152, 0.3)), url('/static/uploads/church.jpg') center/cover no-repeat;
+        min-height: 100vh;
+    }
+    .card {
+        background: rgba(255, 255, 255, 0.4);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="bi bi-person-plus"></i>
+                    {% if is_first_user %}
+                    Create Super Admin Account
+                    {% else %}
+                    Register New User
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if is_first_user %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Welcome! Please create the first administrator account to get started.
+                </div>
+                {% endif %}
+                
+                <form method="POST" action="{{ url_for('auth.register') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">Username *</label>
+                            <input type="text" class="form-control" id="username" name="username" required minlength="3" maxlength="64">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required maxlength="120">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="full_name" class="form-label">Full Name *</label>
+                        <input type="text" class="form-control" id="full_name" name="full_name" required maxlength="128">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Phone Number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" maxlength="20">
+                    </div>
+                    
+                    {% if not is_first_user %}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">Role *</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="admin">Admin</option>
+                                <option value="pastor">Pastor</option>
+                                <option value="secretary">Secretary</option>
+                                {% if current_user.role == 'super_admin' %}
+                                <option value="super_admin">Super Admin</option>
+                                {% endif %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="church_id" class="form-label">Church</label>
+                            <select class="form-select" id="church_id" name="church_id">
+                                <option value="">-- Select Church --</option>
+                                {% for church in churches %}
+                                <option value="{{ church.id }}">{{ church.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">Password *</label>
+                            <input type="password" class="form-control" id="password" name="password" required minlength="8">
+                            <small class="text-muted">Minimum 8 characters with letters and numbers</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">Confirm Password *</label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password" required minlength="8">
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        {% if not is_first_user %}
+                        <a href="{{ url_for('main.users') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        {% endif %}
+                        <button type="submit" class="btn btn-primary {% if is_first_user %}w-100{% endif %}">
+                            <i class="bi bi-person-plus"></i> Register
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

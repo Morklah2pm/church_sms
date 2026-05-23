@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}{{ event.name }} - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-calendar-event"></i> {{ event.name }}</h1>
+    <div>
+        <a href="{{ url_for('events.edit_event', id=event.id) }}" class="btn btn-warning">
+            <i class="bi bi-pencil"></i> Edit
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Event Details</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Date:</strong> {{ event.event_date.strftime('%Y-%m-%d') }}</p>
+                <p><strong>Time:</strong> {{ event.start_time.strftime('%H:%M') }} - {{ event.end_time.strftime('%H:%M') }}</p>
+                <p><strong>Location:</strong> {{ event.location or 'Not specified' }}</p>
+                <p><strong>Status:</strong> 
+                    {% if event.status == 'upcoming' %}
+                    <span class="badge bg-info">Upcoming</span>
+                    {% elif event.status == 'ongoing' %}
+                    <span class="badge bg-success">Ongoing</span>
+                    {% elif event.status == 'completed' %}
+                    <span class="badge bg-secondary">Completed</span>
+                    {% endif %}
+                </p>
+                <p><strong>Description:</strong></p>
+                <p>{{ event.description or 'No description' }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{{ url_for('attendance.record', event_id=event.id) }}" class="btn btn-primary w-100 mb-2">
+                    <i class="bi bi-people"></i> Take Attendance
+                </a>
+                <a href="{{ url_for('sms.send_to_event', event_id=event.id) }}" class="btn btn-info w-100 mb-2">
+                    <i class="bi bi-chat-dots"></i> Send SMS to Attendees
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Service Schedules - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-calendar-event"></i> Service Schedules</h1>
+    <a href="{{ url_for('main.add_service_schedule') }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Schedule
+    </a>
+</div>
+
+{% if schedules %}
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Service Name</th>
+                        <th>Day</th>
+                        <th>Start Time</th>
+                        <th>End Time</th>
+                        <th>Description</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for schedule in schedules %}
+                    <tr>
+                        <td><strong>{{ schedule.name }}</strong></td>
+                        <td>{{ schedule.day_name }}</td>
+                        <td>{{ schedule.start_time.strftime('%H:%M') if schedule.start_time else '-' }}</td>
+                        <td>{{ schedule.end_time.strftime('%H:%M') if schedule.end_time else '-' }}</td>
+                        <td>{{ schedule.description or '-' }}</td>
+                        <td>
+                            {% if schedule.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('main.edit_service_schedule', id=schedule.id) }}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <a href="{{ url_for('main.delete_service_schedule', id=schedule.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Are you sure you want to delete this schedule?');">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-info mt-4">
+    <i class="bi bi-info-circle"></i> No service schedules found. Click "Add Schedule" to create one.
+</div>
+{% endif %}
+{% endblock %}

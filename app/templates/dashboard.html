@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-speedometer2"></i> Dashboard</h1>
+    <span class="text-muted">{{ church.name if church else 'Church SMS System' }}</span>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Total Members</div>
+                        <div class="h3 mb-0 font-weight-bold">{{ total_members }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-people"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Males</div>
+                        <div class="h3 mb-0 font-weight-bold">{{ total_males }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-gender-male"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card danger h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Females</div>
+                        <div class="h3 mb-0 font-weight-bold">{{ total_females }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-gender-female"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card warning h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Children</div>
+                        <div class="h3 mb-0 font-weight-bold">{{ total_children }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-emoji-smile"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Finance Stats -->
+<div class="row mb-4">
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stats-card success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">This Month's Income</div>
+                        <div class="h3 mb-0 font-weight-bold">GHS {{ "%.2f"|format(total_income) }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-arrow-down-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stats-card danger h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">This Month's Expenses</div>
+                        <div class="h3 mb-0 font-weight-bold">GHS {{ "%.2f"|format(total_expenses) }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-arrow-up-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-4 col-md-6 mb-4">
+        <div class="card stats-card primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Messages Sent Today</div>
+                        <div class="h3 mb-0 font-weight-bold">{{ messages_today }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-chat-dots"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Today's Birthdays -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-cake2"></i> Today's Birthdays</span>
+                <a href="{{ url_for('birthday.birthday_dashboard') }}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if todays_birthdays %}
+                <div class="list-group list-group-flush">
+                    {% for member in todays_birthdays %}
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-person-circle text-primary me-2"></i>
+                            <strong>{{ member.full_name }}</strong>
+                            {% if member.age %}
+                            <span class="badge bg-info ms-2">{{ member.age }} years</span>
+                            {% endif %}
+                        </div>
+                        <a href="{{ url_for('birthday.send_birthday_message', member_id=member.id) }}" 
+                           class="btn btn-sm btn-success"
+                           onclick="return confirm('Send birthday message to {{ member.full_name }}?');">
+                            <i class="bi bi-send"></i> Send Wish
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-cake2 fs-1"></i>
+                    <p class="mt-2">No birthdays today</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upcoming Events -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-calendar-event"></i> Upcoming Events</span>
+                <a href="{{ url_for('events.list_events') }}" class="btn btn-sm btn-primary">View All</a>
+            </div>
+            <div class="card-body">
+                {% if upcoming_events %}
+                <div class="list-group list-group-flush">
+                    {% for event in upcoming_events %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <strong>{{ event.title }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    <i class="bi bi-calendar"></i> {{ event.event_date.strftime('%B %d, %Y at %I:%M %p') }}
+                                </small>
+                                {% if event.location %}
+                                <br>
+                                <small class="text-muted">
+                                    <i class="bi bi-geo-alt"></i> {{ event.location }}
+                                </small>
+                                {% endif %}
+                            </div>
+                            <div>
+                                {% if event.days_until_event == 0 %}
+                                <span class="badge bg-success">Today</span>
+                                {% elif event.days_until_event == 1 %}
+                                <span class="badge bg-warning">Tomorrow</span>
+                                {% else %}
+                                <span class="badge bg-info">{{ event.days_until_event }} days</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-calendar-x fs-1"></i>
+                    <p class="mt-2">No upcoming events</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Attendance Chart -->
+    <div class="col-lg-8 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="bi bi-graph-up"></i> Attendance Trend</span>
+                <div class="btn-group btn-group-sm">
+                    <button class="btn btn-outline-primary active" onclick="loadAttendanceChart('week')">Week</button>
+                    <button class="btn btn-outline-primary" onclick="loadAttendanceChart('month')">Month</button>
+                    <button class="btn btn-outline-primary" onclick="loadAttendanceChart('year')">Year</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="attendanceChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Recent Attendance -->
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-clipboard-check"></i> Recent Attendance
+            </div>
+            <div class="card-body">
+                {% if recent_attendance %}
+                <div class="list-group list-group-flush">
+                    {% for att in recent_attendance %}
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted">{{ att.attendance_date.strftime('%b %d') }}</small>
+                            <small>{{ att.service_type or 'Service' }}</small>
+                        </div>
+                        <div class="d-flex justify-content-between mt-1">
+                            <span><i class="bi bi-people"></i> {{ att.total_attendance }}</span>
+                            <span class="text-info">M: {{ att.total_males }}</span>
+                            <span class="text-danger">F: {{ att.total_females }}</span>
+                            <span class="text-warning">C: {{ att.total_children }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-4">
+                    <i class="bi bi-clipboard fs-1"></i>
+                    <p class="mt-2">No attendance records</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning"></i> Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('members.add_member') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-person-plus fs-4 d-block mb-2"></i>
+                            Add Member
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('attendance.record_attendance') }}" class="btn btn-outline-success w-100 py-3">
+                            <i class="bi bi-clipboard-check fs-4 d-block mb-2"></i>
+                            Record Attendance
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('sms.send_sms') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-send fs-4 d-block mb-2"></i>
+                            Send SMS
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('finance.add_income') }}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="bi bi-cash-stack fs-4 d-block mb-2"></i>
+                            Record Income
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+let attendanceChart = null;
+
+function loadAttendanceChart(period) {
+    fetch(`/api/attendance-chart?period=${period}`)
+        .then(response => response.json())
+        .then(data => {
+            const ctx = document.getElementById('attendanceChart').getContext('2d');
+            
+            if (attendanceChart) {
+                attendanceChart.destroy();
+            }
+            
+            attendanceChart = new Chart(ctx, {
+                type: 'line',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        });
+}
+
+// Load default chart
+document.addEventListener('DOMContentLoaded', function() {
+    loadAttendanceChart('month');
+});
+</script>
+{% endblock %}

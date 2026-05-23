@@ -1,0 +1,145 @@
+{% extends "base.html" %}
+
+{% block title %}Users - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-people"></i> Users</h1>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+        <i class="bi bi-person-plus"></i> Add User
+    </a>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stats-card primary">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ users|length }}</h3>
+                <small class="text-muted">Total Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card success">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ users|selectattr('is_active')|list|length }}</h3>
+                <small class="text-muted">Active Users</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stats-card info">
+            <div class="card-body text-center">
+                <h3 class="mb-0">{{ users|selectattr('can_access_all_churches')|list|length }}</h3>
+                <small class="text-muted">Super Admins</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Users Table -->
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Church</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td><strong>{{ user.username }}</strong></td>
+                        <td>
+                            {{ user.full_name or '-' }}
+                            {% if user.can_access_all_churches %}
+                            <span class="badge bg-warning ms-1">Super Admin</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.email %}
+                            <a href="mailto:{{ user.email }}">{{ user.email }}</a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.phone %}
+                            <a href="tel:{{ user.phone }}">{{ user.phone }}</a>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.role == 'super_admin' %}
+                            <span class="badge bg-danger">Super Admin</span>
+                            {% elif user.role == 'admin' %}
+                            <span class="badge bg-primary">Admin</span>
+                            {% elif user.role == 'pastor' %}
+                            <span class="badge bg-success">Pastor</span>
+                            {% elif user.role == 'secretary' %}
+                            <span class="badge bg-info">Secretary</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ user.role }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.church %}
+                            {{ user.church.name }}
+                            {% elif user.can_access_all_churches %}
+                            <span class="text-muted">All Churches</span>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('main.edit_user', id=user.id) }}" 
+                                   class="btn btn-outline-warning" title="Edit">
+                                    <i class="bi bi-pencil"></i>
+                                </a>
+                                {% if user.id != current_user.id %}
+                                {% if user.is_active %}
+                                <a href="{{ url_for('main.delete_user', id=user.id) }}" 
+                                   class="btn btn-outline-danger" title="Delete"
+                                   onclick="return confirm('Delete user {{ user.username }}? This cannot be undone.');">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                                {% endif %}
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4">
+                            <i class="bi bi-people fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No users found</p>
+                            <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+                                <i class="bi bi-person-plus"></i> Add First User
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

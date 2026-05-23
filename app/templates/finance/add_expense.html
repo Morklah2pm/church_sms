@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Add Expense - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-cart-dash"></i> Add Expense</h1>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="transaction_date" class="form-label">Date *</label>
+                    <input type="date" class="form-control" id="transaction_date" name="transaction_date" 
+                           value="{{ today.strftime('%Y-%m-%d') }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="amount" class="form-label">Amount *</label>
+                    <input type="number" class="form-control" id="amount" name="amount" 
+                           step="0.01" min="0" placeholder="0.00" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="category_id" class="form-label">Category *</label>
+                    <select class="form-select" id="category_id" name="category_id" required>
+                        <option value="">Select Category</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="event_id" class="form-label">Related Event</label>
+                    <select class="form-select" id="event_id" name="event_id">
+                        <option value="">Select Event (Optional)</option>
+                        {% for event in events %}
+                        <option value="{{ event.id }}">{{ event.name }} - {{ event.event_date.strftime('%Y-%m-%d') }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea class="form-control" id="description" name="description" rows="2"></textarea>
+                </div>
+                <div class="col-md-6">
+                    <label for="payment_method" class="form-label">Payment Method</label>
+                    <select class="form-select" id="payment_method" name="payment_method">
+                        <option value="Cash">Cash</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Mobile Money">Mobile Money</option>
+                        <option value="Cheque">Cheque</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('finance.list_expenses') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Expenses
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle"></i> Add Expense
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Record Attendance - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-clipboard-check"></i> Record Attendance</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('attendance.record_attendance') }}">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="attendance_date" class="form-label">Date *</label>
+                            <input type="date" class="form-control" id="attendance_date" name="attendance_date" 
+                                   value="{{ today }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="service_type" class="form-label">Service Type *</label>
+                            <select class="form-select" id="service_type" name="service_type" required>
+                                <option value="">Select Service</option>
+                                {% for schedule in service_schedules %}
+                                <option value="{{ schedule.name }}">{{ schedule.name }} ({{ schedule.day_name }})</option>
+                                {% endfor %}
+                                <option value="Special Service">Special Service</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3">Attendance Count</h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <label for="total_males" class="form-label">
+                                        <i class="bi bi-gender-male text-info fs-3"></i>
+                                        <br>Males
+                                    </label>
+                                    <input type="number" class="form-control form-control-lg text-center" 
+                                           id="total_males" name="total_males" value="0" min="0"
+                                           onchange="calculateTotal()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <label for="total_females" class="form-label">
+                                        <i class="bi bi-gender-female text-danger fs-3"></i>
+                                        <br>Females
+                                    </label>
+                                    <input type="number" class="form-control form-control-lg text-center" 
+                                           id="total_females" name="total_females" value="0" min="0"
+                                           onchange="calculateTotal()">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <label for="total_children" class="form-label">
+                                        <i class="bi bi-emoji-smile text-warning fs-3"></i>
+                                        <br>Children
+                                    </label>
+                                    <input type="number" class="form-control form-control-lg text-center" 
+                                           id="total_children" name="total_children" value="0" min="0"
+                                           onchange="calculateTotal()">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="first_timers" class="form-label">First Timers</label>
+                            <input type="number" class="form-control" id="first_timers" name="first_timers" 
+                                   value="0" min="0">
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body text-center">
+                                    <h6>Total Attendance</h6>
+                                    <h2 id="totalDisplay">0</h2>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3"
+                                  placeholder="Any additional notes about this service"></textarea>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('attendance.list_attendance') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Attendance
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Quick Tips
+            </div>
+            <div class="card-body">
+                <ul class="mb-0">
+                    <li>Count adults (males and females) separately from children</li>
+                    <li>Children are typically under 13 years old</li>
+                    <li>First timers are visitors attending for the first time</li>
+                    <li>Add notes for any special observations</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="bi bi-clock"></i> Service Schedule
+            </div>
+            <div class="card-body">
+                {% for schedule in service_schedules %}
+                <div class="d-flex justify-content-between mb-2">
+                    <span>{{ schedule.name }}</span>
+                    <span class="text-muted">{{ schedule.day_name }} {{ schedule.start_time.strftime('%I:%M %p') }}</span>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No schedules configured</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function calculateTotal() {
+    const males = parseInt(document.getElementById('total_males').value) || 0;
+    const females = parseInt(document.getElementById('total_females').value) || 0;
+    const children = parseInt(document.getElementById('total_children').value) || 0;
+    
+    document.getElementById('totalDisplay').textContent = males + females + children;
+}
+</script>
+{% endblock %}

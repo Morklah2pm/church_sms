@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Subscription - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-gear"></i> Manage Subscription</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Current Subscription</h5>
+    </div>
+    <div class="card-body">
+        <p><strong>Plan:</strong> {{ church.subscription_plan|title }}</p>
+        <p><strong>Status:</strong> {{ church.subscription_status|title }}</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Record Payment</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="plan" class="form-label">Plan *</label>
+                    <select class="form-select" id="plan" name="plan" required>
+                        <option value="free">Free</option>
+                        <option value="basic">Basic</option>
+                        <option value="premium">Premium</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="amount" class="form-label">Amount *</label>
+                    <input type="number" class="form-control" id="amount" name="amount" 
+                           step="0.01" min="0" required>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="start_date" class="form-label">Start Date *</label>
+                    <input type="date" class="form-control" id="start_date" name="start_date" required>
+                </div>
+                <div class="col-md-6">
+                    <label for="payment_method" class="form-label">Payment Method *</label>
+                    <select class="form-select" id="payment_method" name="payment_method" required>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Mobile Money">Mobile Money</option>
+                        <option value="Cash">Cash</option>
+                        <option value="Cheque">Cheque</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="reference" class="form-label">Reference/Transaction ID</label>
+                    <input type="text" class="form-control" id="reference" name="reference">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Record Payment
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between">
+    <a href="{{ url_for('main.subscription') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Subscription
+    </a>
+</div>
+{% endblock %}

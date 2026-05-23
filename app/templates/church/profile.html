@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}Church Profile - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-building"></i> Church Profile</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('main.church_profile') }}">
+                    <h5 class="text-primary mb-3">Basic Information</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="name" class="form-label">Church Name *</label>
+                            <input type="text" class="form-control" id="name" name="name" 
+                                   value="{{ church.name }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="code" class="form-label">Church Code</label>
+                            <input type="text" class="form-control" value="{{ church.code }}" readonly>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" name="description" rows="2"
+                                  placeholder="Brief description of your church">{{ church.description or '' }}</textarea>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Contact Information</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   value="{{ church.phone or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ church.email or '' }}">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="website" class="form-label">Website</label>
+                        <input type="url" class="form-control" id="website" name="website" 
+                               value="{{ church.website or '' }}" placeholder="https://www.yourchurch.org">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2">{{ church.address or '' }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" 
+                                   value="{{ church.city or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="region" class="form-label">Region</label>
+                            <input type="text" class="form-control" id="region" name="region" 
+                                   value="{{ church.region or '' }}">
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Leadership</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="pastor_name" class="form-label">Pastor/Leader Name</label>
+                            <input type="text" class="form-control" id="pastor_name" name="pastor_name" 
+                                   value="{{ church.pastor_name or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="pastor_phone" class="form-label">Pastor Phone</label>
+                            <input type="tel" class="form-control" id="pastor_phone" name="pastor_phone" 
+                                   value="{{ church.pastor_phone or '' }}">
+                        </div>
+                    </div>
+                    
+                    <h5 class="text-primary mb-3 mt-4">Church Details</h5>
+                    
+                    <div class="mb-3">
+                        <label for="vision" class="form-label">Vision Statement</label>
+                        <textarea class="form-control" id="vision" name="vision" rows="2"
+                                  placeholder="Your church vision">{{ church.vision or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="mission" class="form-label">Mission Statement</label>
+                        <textarea class="form-control" id="mission" name="mission" rows="2"
+                                  placeholder="Your church mission">{{ church.mission or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="service_times" class="form-label">Service Times</label>
+                        <textarea class="form-control" id="service_times" name="service_times" rows="2"
+                                  placeholder="e.g., Sunday: 7AM - 10AM, Tuesday: 7PM - 9PM">{{ church.service_times or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="bank_details" class="form-label">Bank Details (for tithes/offerings)</label>
+                        <textarea class="form-control" id="bank_details" name="bank_details" rows="2"
+                                  placeholder="Bank name, Account number, Account name">{{ church.bank_details or '' }}</textarea>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('main.dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Changes
+                        </button>
+                    </div>
+                </form>
+            </div>
+    </div>
+        </div<div class="col>
+    
+    -lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Church Info
+            </div>
+            <div class="card-body">
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-{{ 'success' if church.is_active else 'secondary' }}">
+                        {{ 'Active' if church.is_active else 'Inactive' }}
+                    </span>
+                </p>
+                <p><strong>Members:</strong> {{ church.members.filter_by(is_active=True).count() }}</p>
+                <p><strong>Created:</strong> {{ church.created_at.strftime('%Y-%m-%d') }}</p>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header bg-primary text-white">
+                <i class="bi bi-gem"></i> Subscription
+            </div>
+            <div class="card-body">
+                <p><strong>Plan:</strong> {{ church.subscription_plan.title() }}</p>
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-{{ 'success' if church.subscription_status == 'active' else 'warning' }}">
+                        {{ church.subscription_status.title() }}
+                    </span>
+                </p>
+                <p><strong>SMS This Month:</strong> {{ church.sms_used_this_month }} / {{ church.monthly_sms_limit }}</p>
+                <a href="{{ url_for('main.subscription') }}" class="btn btn-outline-primary btn-sm w-100">
+                    <i class="bi bi-credit-card"></i> Manage Subscription
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

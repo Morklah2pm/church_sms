@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}SMS Dashboard - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-chat-dots"></i> SMS Dashboard</h1>
+    <div>
+        <a href="{{ url_for('sms.send_single') }}" class="btn btn-outline-primary me-2">
+            <i class="bi bi-chat"></i> Single SMS
+        </a>
+        <a href="{{ url_for('sms.send_sms') }}" class="btn btn-primary">
+            <i class="bi bi-send"></i> Bulk SMS
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card stats-card primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Messages Today</div>
+                        <div class="h3 mb-0">{{ messages_today }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-chat-dots"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card stats-card success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">This Month</div>
+                        <div class="h3 mb-0">{{ messages_this_month }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-calendar-month"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card stats-card info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">SMS Balance</div>
+                        <div class="h3 mb-0">{{ balance_info.get('balance', 'N/A') }}</div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-lightning"></i> Quick Actions
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('sms.send_sms') }}" class="btn btn-outline-primary w-100 py-3">
+                            <i class="bi bi-people fs-4 d-block mb-2"></i>
+                            Send to All
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('birthday.birthday_dashboard') }}" class="btn btn-outline-warning w-100 py-3">
+                            <i class="bi bi-cake2 fs-4 d-block mb-2"></i>
+                            Birthday Messages
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('sms.list_templates') }}" class="btn btn-outline-info w-100 py-3">
+                            <i class="bi bi-file-text fs-4 d-block mb-2"></i>
+                            Templates
+                        </a>
+                    </div>
+                    <div class="col-md-3 col-6 mb-3">
+                        <a href="{{ url_for('sms.sms_settings') }}" class="btn btn-outline-secondary w-100 py-3">
+                            <i class="bi bi-gear fs-4 d-block mb-2"></i>
+                            Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Messages -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history"></i> Recent Messages</span>
+        <a href="{{ url_for('sms.message_history') }}" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date/Time</th>
+                        <th>Recipient</th>
+                        <th>Type</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for msg in recent_messages %}
+                    <tr>
+                        <td>{{ msg.sent_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if msg.member %}
+                            {{ msg.member.full_name }}
+                            {% else %}
+                            {{ msg.phone_number }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-secondary">{{ msg.message_type or 'general' }}</span>
+                        </td>
+                        <td>{{ msg.message_content | truncate(50) }}</td>
+                        <td>
+                            {% if msg.status == 'sent' %}
+                            <span class="badge bg-success">Sent</span>
+                            {% elif msg.status == 'delivered' %}
+                            <span class="badge bg-primary">Delivered</span>
+                            {% elif msg.status == 'failed' %}
+                            <span class="badge bg-danger">Failed</span>
+                            {% else %}
+                            <span class="badge bg-warning">{{ msg.status }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <i class="bi bi-chat-dots fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No messages sent yet</p>
+                            <a href="{{ url_for('sms.send_sms') }}" class="btn btn-primary">
+                                <i class="bi bi-send"></i> Send First Message
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

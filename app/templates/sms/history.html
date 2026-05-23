@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}SMS History - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-chat-square-text"></i> SMS History</h1>
+    <a href="{{ url_for('sms.export_history') }}" class="btn btn-outline-success">
+        <i class="bi bi-download"></i> Export
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="GET" class="row g-3">
+            <div class="col-md-3">
+                <input type="date" class="form-control" name="start_date" 
+                       value="{{ request.args.get('start_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <input type="date" class="form-control" name="end_date" 
+                       value="{{ request.args.get('end_date', '') }}">
+            </div>
+            <div class="col-md-3">
+                <select class="form-select" name="status">
+                    <option value="">All Status</option>
+                    <option value="delivered" {% if request.args.get('status') == 'delivered' %}selected{% endif %}>Delivered</option>
+                    <option value="failed" {% if request.args.get('status') == 'failed' %}selected{% endif %}>Failed</option>
+                    <option value="pending" {% if request.args.get('status') == 'pending' %}selected{% endif %}>Pending</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search"></i> Filter
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Recipient</th>
+                        <th>Phone</th>
+                        <th>Message</th>
+                        <th>Status</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for message in messages %}
+                    <tr>
+                        <td>{{ message.sent_at.strftime('%Y-%m-%d %H:%M') if message.sent_at else '-' }}</td>
+                        <td>
+                            {% if message.member %}
+                            {{ message.member.full_name }}
+                            {% else %}
+                            -
+                            {% endif %}
+                        </td>
+                        <td>{{ message.phone_number }}</td>
+                        <td>{{ message.message_content[:50] if message.message_content }}{% if message.message_content and message.message_content|length > 50 %}...{% endif %}</td>
+                        <td>
+                            {% if message.status == 'delivered' %}
+                            <span class="badge bg-success">Delivered</span>
+                            {% elif message.status == 'failed' %}
+                            <span class="badge bg-danger">Failed</span>
+                            {% else %}
+                            <span class="badge bg-warning">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if message.api_response %}
+                            <small class="text-muted" title="{{ message.api_response }}">
+                                {{ message.api_response[:30] }}{% if message.api_response|length > 30 %}...{% endif %}
+                            </small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-4">
+                            <i class="bi bi-chat-square-text fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No messages found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

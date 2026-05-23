@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Setup - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="bi bi-building"></i> Church Setup
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i>
+                    Welcome! Please set up your church information to get started.
+                </div>
+                
+                <form method="POST" action="{{ url_for('main.setup') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Church Name *</label>
+                        <input type="text" class="form-control" id="name" name="name" required 
+                               placeholder="e.g., Grace Community Church">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="code" class="form-label">Church Code *</label>
+                            <input type="text" class="form-control" id="code" name="code" required 
+                                   placeholder="e.g., GCC" maxlength="10" style="text-transform: uppercase;">
+                            <small class="text-muted">Short code for member IDs</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="phone" class="form-label">Phone Number</label>
+                            <input type="tel" class="form-control" id="phone" name="phone" 
+                                   placeholder="e.g., 0244123456">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" name="email" 
+                               placeholder="e.g., info@gracechurch.org">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="address" class="form-label">Address</label>
+                        <textarea class="form-control" id="address" name="address" rows="2"
+                                  placeholder="Church physical address"></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="city" class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city" 
+                                   placeholder="e.g., Accra">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="region" class="form-label">Region</label>
+                            <input type="text" class="form-control" id="region" name="region" 
+                                   placeholder="e.g., Greater Accra">
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    <h6 class="text-muted mb-3">Pastor Information</h6>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="pastor_name" class="form-label">Pastor's Name</label>
+                            <input type="text" class="form-control" id="pastor_name" name="pastor_name" 
+                                   placeholder="e.g., Rev. John Mensah">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="pastor_phone" class="form-label">Pastor's Phone</label>
+                            <input type="tel" class="form-control" id="pastor_phone" name="pastor_phone" 
+                                   placeholder="e.g., 0244123456">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-check-circle"></i> Complete Setup
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

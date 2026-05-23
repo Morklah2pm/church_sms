@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}SMS Settings - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-gear"></i> SMS Settings</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">SMS Gateway Configuration</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="api_key" class="form-label">API Key</label>
+                    <input type="password" class="form-control" id="api_key" name="api_key" 
+                           value="{{ settings.get('api_key', '') }}">
+                </div>
+                <div class="col-md-6">
+                    <label for="sender_id" class="form-label">Sender ID</label>
+                    <input type="text" class="form-control" id="sender_id" name="sender_id" 
+                           value="{{ settings.get('sender_id', 'CHURCH') }}">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <label for="provider" class="form-label">SMS Provider</label>
+                    <select class="form-select" id="provider" name="provider">
+                        <option value="velstack" {% if settings.get('provider') == 'velstack' %}selected{% endif %}>Velstack</option>
+                        <option value="twilio" {% if settings.get('provider') == 'twilio' %}selected{% endif %}>Twilio</option>
+                        <option value="africastalking" {% if settings.get('provider') == 'africastalking' %}selected{% endif %}>Africa's Talking</option>
+                        <option value="hubtel" {% if settings.get('provider') == 'hubtel' %}selected{% endif %}>Hubtel</option>
+                        <option value="custom" {% if settings.get('provider') == 'custom' %}selected{% endif %}>Custom API</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label for="api_url" class="form-label">API URL</label>
+                    <input type="url" class="form-control" id="api_url" name="api_url" 
+                           value="{{ settings.get('api_url', '') }}" placeholder="https://api.example.com/send">
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="enable_sms" name="enable_sms" 
+                               {% if settings.get('enable_sms') %}checked{% endif %}>
+                        <label class="form-check-label" for="enable_sms">
+                            <strong>Enable SMS Feature</strong>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Save Settings
+            </button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">SMS Usage</h5>
+    </div>
+    <div class="card-body">
+        <p><strong>Messages This Month:</strong> {{ sms_used }}</p>
+        <p><strong>Monthly Limit:</strong> {{ sms_limit }}</p>
+        <p><strong>Remaining:</strong> {{ sms_remaining }}</p>
+    </div>
+</div>
+{% endblock %}

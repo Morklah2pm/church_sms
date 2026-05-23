@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Import Members - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-upload"></i> Import Members</h1>
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h5>Instructions</h5>
+        <ol>
+            <li>Download the sample CSV template</li>
+            <li>Fill in the member information</li>
+            <li>Upload the CSV file</li>
+            <li>Review and confirm the import</li>
+        </ol>
+        <a href="{{ url_for('members.download_template') }}" class="btn btn-outline-primary">
+            <i class="bi bi-download"></i> Download Template
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="row mb-3">
+                <div class="col-md-12">
+                    <label for="file" class="form-label">Select CSV File *</label>
+                    <input type="file" class="form-control" id="file" name="file" accept=".csv" required>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a href="{{ url_for('members.list_members') }}" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Back to Members
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-upload"></i> Import
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

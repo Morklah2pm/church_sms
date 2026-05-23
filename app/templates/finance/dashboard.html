@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}Finance Dashboard - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h1><i class="bi bi-cash-stack"></i> Finance Dashboard</h1>
+    <div>
+        <a href="{{ url_for('finance.add_income') }}" class="btn btn-success me-2">
+            <i class="bi bi-plus-circle"></i> Add Income
+        </a>
+        <a href="{{ url_for('finance.add_expense') }}" class="btn btn-danger">
+            <i class="bi bi-dash-circle"></i> Add Expense
+        </a>
+    </div>
+</div>
+
+<p class="text-muted mb-4">{{ month_name }}</p>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card success h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Total Income</div>
+                        <div class="h3 mb-0 font-weight-bold text-success">GHS {{ "%.2f"|format(total_income) }}</div>
+                        {% if income_change != 0 %}
+                        <small class="text-{{ 'success' if income_change > 0 else 'danger' }}">
+                            <i class="bi bi-arrow-{{ 'up' if income_change > 0 else 'down' }}"></i>
+                            {{ "%.1f"|format(income_change|abs) }}% from last month
+                        </small>
+                        {% endif %}
+                    </div>
+                    <div class="stats-icon text-success">
+                        <i class="bi bi-arrow-down-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card danger h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Total Expenses</div>
+                        <div class="h3 mb-0 font-weight-bold text-danger">GHS {{ "%.2f"|format(total_expenses) }}</div>
+                    </div>
+                    <div class="stats-icon text-danger">
+                        <i class="bi bi-arrow-up-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card primary h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Net Balance</div>
+                        <div class="h3 mb-0 font-weight-bold text-{{ 'success' if net_balance >= 0 else 'danger' }}">
+                            GHS {{ "%.2f"|format(net_balance) }}
+                        </div>
+                    </div>
+                    <div class="stats-icon">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card stats-card info h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <div class="text-xs text-uppercase text-muted mb-1">Tithes</div>
+                        <div class="h3 mb-0 font-weight-bold">GHS {{ "%.2f"|format(tithes) }}</div>
+                    </div>
+                    <div class="stats-icon text-info">
+                        <i class="bi bi-percent"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Income Breakdown -->
+<div class="row mb-4">
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h5 class="text-success">GHS {{ "%.2f"|format(offerings) }}</h5>
+                <small class="text-muted">Offerings</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h5 class="text-success">GHS {{ "%.2f"|format(tithes) }}</h5>
+                <small class="text-muted">Tithes</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h5 class="text-success">GHS {{ "%.2f"|format(seeds) }}</h5>
+                <small class="text-muted">Seeds</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6 mb-3">
+        <div class="card bg-light">
+            <div class="card-body text-center">
+                <h5 class="text-success">GHS {{ "%.2f"|format(project_offerings) }}</h5>
+                <small class="text-muted">Project Offerings</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Income Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart"></i> Income by Category
+            </div>
+            <div class="card-body">
+                <canvas id="incomeChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Expense Chart -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="bi bi-pie-chart"></i> Expenses by Category
+            </div>
+            <div class="card-body">
+                <canvas id="expenseChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Income Trend -->
+<div class="card mb-4">
+    <div class="card-header">
+        <i class="bi bi-graph-up"></i> Income vs Expenses Trend
+    </div>
+    <div class="card-body">
+        <canvas id="trendChart" height="100"></canvas>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-clock-history"></i> Recent Transactions</span>
+        <div>
+            <a href="{{ url_for('finance.list_income') }}" class="btn btn-sm btn-outline-success me-2">View Income</a>
+            <a href="{{ url_for('finance.list_expenses') }}" class="btn btn-sm btn-outline-danger">View Expenses</a>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="text-end">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in recent_transactions %}
+                    <tr>
+                        <td>{{ t.transaction_date.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if t.transaction_type == 'income' %}
+                            <span class="badge bg-success">Income</span>
+                            {% else %}
+                            <span class="badge bg-danger">Expense</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ t.category.name if t.category else '-' }}</td>
+                        <td>{{ t.description or '-' }}</td>
+                        <td class="text-end text-{{ 'success' if t.transaction_type == 'income' else 'danger' }}">
+                            {{ '+' if t.transaction_type == 'income' else '-' }}GHS {{ "%.2f"|format(t.amount) }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-4">
+                            <i class="bi bi-inbox fs-1 text-muted"></i>
+                            <p class="text-muted mt-2">No transactions yet</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Income Chart
+const incomeData = {
+    labels: {{ income_labels | tojson }},
+    datasets: [{
+        data: {{ income_values | tojson }},
+        backgroundColor: [
+            '#1cc88a', '#36b9cc', '#4e73df', '#f6c23e', '#e74a3b', '#858796'
+        ]
+    }]
+};
+
+new Chart(document.getElementById('incomeChart'), {
+    type: 'doughnut',
+    data: incomeData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Expense Chart
+const expenseData = {
+    labels: {{ expense_labels | tojson }},
+    datasets: [{
+        data: {{ expense_values | tojson }},
+        backgroundColor: [
+            '#e74a3b', '#f6c23e', '#858796', '#4e73df', '#36b9cc', '#1cc88a'
+        ]
+    }]
+};
+
+new Chart(document.getElementById('expenseChart'), {
+    type: 'doughnut',
+    data: expenseData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Trend Chart
+fetch('/finance/api/income-trend?months=6')
+    .then(response => response.json())
+    .then(data => {
+        new Chart(document.getElementById('trendChart'), {
+            type: 'line',
+            data: {
+                labels: data.map(d => d.month),
+                datasets: [
+                    {
+                        label: 'Income',
+                        data: data.map(d => d.income),
+                        borderColor: '#1cc88a',
+                        backgroundColor: 'rgba(28, 200, 138, 0.1)',
+                        fill: true
+                    },
+                    {
+                        label: 'Expenses',
+                        data: data.map(d => d.expenses),
+                        borderColor: '#e74a3b',
+                        backgroundColor: 'rgba(231, 74, 59, 0.1)',
+                        fill: true
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

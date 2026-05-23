@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}Birthday Settings - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-gear"></i> Birthday Message Settings</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('birthday.birthday_settings') }}">
+                    <h5 class="text-primary mb-3">Message to Birthday Celebrant</h5>
+                    <p class="text-muted">This message will be sent to the person celebrating their birthday.</p>
+                    
+                    <div class="mb-4">
+                        <label for="celebrant_message" class="form-label">Celebrant Message *</label>
+                        <textarea class="form-control" id="celebrant_message" name="celebrant_message" 
+                                  rows="5" required>{{ config.celebrant_message if config else default_celebrant }}</textarea>
+                        <small class="text-muted">
+                            Variables: {name} = First name, {age} = Age
+                        </small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5 class="text-primary mb-3">Message to Other Members</h5>
+                    <p class="text-muted">This message will be sent to other church members to notify them about the birthday.</p>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="send_to_others" name="send_to_others"
+                                   {% if not config or config.send_to_others %}checked{% endif %}>
+                            <label class="form-check-label" for="send_to_others">
+                                <strong>Send notification to other members</strong>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="others_message" class="form-label">Notification Message *</label>
+                        <textarea class="form-control" id="others_message" name="others_message" 
+                                  rows="5" required>{{ config.others_message if config else default_others }}</textarea>
+                        <small class="text-muted">
+                            Variables: {name} = Recipient's name, {celebrant_name} = Birthday person's full name, {celebrant_first_name} = Birthday person's first name
+                        </small>
+                    </div>
+                    
+                    <hr>
+                    
+                    <h5 class="text-primary mb-3">Schedule Settings</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="send_time" class="form-label">Send Time</label>
+                            <input type="time" class="form-control" id="send_time" name="send_time"
+                                   value="{{ config.send_time.strftime('%H:%M') if config and config.send_time else '08:00' }}">
+                            <small class="text-muted">Time to automatically send birthday messages</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <div class="form-check mt-4">
+                                <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                                       {% if not config or config.is_active %}checked{% endif %}>
+                                <label class="form-check-label" for="is_active">
+                                    <strong>Enable automatic birthday messages</strong>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('birthday.birthday_dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Message Variables
+            </div>
+            <div class="card-body">
+                <h6>For Celebrant Message:</h6>
+                <ul class="mb-3">
+                    <li><code>{name}</code> - First name</li>
+                    <li><code>{age}</code> - Age (if available)</li>
+                </ul>
+                
+                <h6>For Others Message:</h6>
+                <ul class="mb-0">
+                    <li><code>{name}</code> - Recipient's first name</li>
+                    <li><code>{celebrant_name}</code> - Birthday person's full name</li>
+                    <li><code>{celebrant_first_name}</code> - Birthday person's first name</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="bi bi-eye"></i> Preview
+            </div>
+            <div class="card-body">
+                <h6>Celebrant Preview:</h6>
+                <div class="bg-light p-2 rounded mb-3" id="celebrantPreview">
+                    <small class="text-muted">Type message to see preview</small>
+                </div>
+                
+                <h6>Others Preview:</h6>
+                <div class="bg-light p-2 rounded" id="othersPreview">
+                    <small class="text-muted">Type message to see preview</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updatePreviews() {
+    const celebrantMsg = document.getElementById('celebrant_message').value;
+    const othersMsg = document.getElementById('others_message').value;
+    
+    const celebrantPreview = celebrantMsg
+        .replace(/{name}/g, 'John')
+        .replace(/{age}/g, '30');
+    
+    const othersPreview = othersMsg
+        .replace(/{name}/g, 'Mary')
+        .replace(/{celebrant_name}/g, 'John Doe')
+        .replace(/{celebrant_first_name}/g, 'John');
+    
+    document.getElementById('celebrantPreview').innerHTML = celebrantPreview || '<small class="text-muted">Type message to see preview</small>';
+    document.getElementById('othersPreview').innerHTML = othersPreview || '<small class="text-muted">Type message to see preview</small>';
+}
+
+document.getElementById('celebrant_message').addEventListener('input', updatePreviews);
+document.getElementById('others_message').addEventListener('input', updatePreviews);
+
+// Initial preview
+updatePreviews();
+</script>
+{% endblock %}

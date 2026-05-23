@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Send SMS - Church SMS System{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="bi bi-send"></i> Send Bulk SMS</h1>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('sms.send_sms') }}" id="smsForm">
+                    <div class="mb-4">
+                        <label class="form-label">Recipients</label>
+                        <div class="btn-group w-100 mb-3" role="group">
+                            <input type="radio" class="btn-check" name="recipient_type" id="all" value="all" checked>
+                            <label class="btn btn-outline-primary" for="all">All Members</label>
+                            
+                            <input type="radio" class="btn-check" name="recipient_type" id="group" value="group">
+                            <label class="btn btn-outline-primary" for="group">By Group</label>
+                            
+                            <input type="radio" class="btn-check" name="recipient_type" id="selected" value="selected">
+                            <label class="btn btn-outline-primary" for="selected">Select Members</label>
+                        </div>
+                        
+                        <!-- Group Selection -->
+                        <div id="groupSelection" class="d-none">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <select class="form-select" name="group" id="groupType">
+                                        <option value="">Select Group Type</option>
+                                        <option value="gender">By Gender</option>
+                                        <option value="category">By Category</option>
+                                        <option value="department">By Department</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <select class="form-select" name="group_value" id="groupValue">
+                                        <option value="">Select Value</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Member Selection -->
+                        <div id="memberSelection" class="d-none">
+                            <div class="mb-3">
+                                <input type="text" class="form-control" id="memberSearch" 
+                                       placeholder="Search members...">
+                            </div>
+                            <div class="border rounded p-3" style="max-height: 300px; overflow-y: auto;">
+                                {% for member in members %}
+                                <div class="form-check">
+                                    <input class="form-check-input member-checkbox" type="checkbox" 
+                                           name="member_ids" value="{{ member.id }}" id="member{{ member.id }}">
+                                    <label class="form-check-label" for="member{{ member.id }}">
+                                        {{ member.full_name }} ({{ member.phone_number }})
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            <div class="mt-2">
+                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAll()">Select All</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deselectAll()">Deselect All</button>
+                                <span class="ms-2 text-muted" id="selectedCount">0 selected</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="template" class="form-label">Use Template (Optional)</label>
+                        <select class="form-select" id="template" onchange="loadTemplate()">
+                            <option value="">-- Select Template --</option>
+                            {% for template in templates %}
+                            <option value="{{ template.content }}">{{ template.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message *</label>
+                        <textarea class="form-control" id="message" name="message" rows="5" required
+                                  placeholder="Type your message here...&#10;&#10;Available variables: {name}, {full_name}"
+                                  oninput="updatePreview()"></textarea>
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="text-muted">
+                                Characters: <span id="charCount">0</span> | 
+                                SMS: <span id="smsCount">0</span>
+                            </small>
+                            <small class="text-muted">Use {name} for personalization</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('sms.sms_dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary" onclick="return confirmSend()">
+                            <i class="bi bi-send"></i> Send Messages
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-eye"></i> Message Preview
+            </div>
+            <div class="card-body">
+                <div class="bg-light p-3 rounded" id="messagePreview">
+                    <em class="text-muted">Your message preview will appear here...</em>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <i class="bi bi-info-circle"></i> Tips
+            </div>
+            <div class="card-body">
+                <ul class="mb-0 ps-3">
+                    <li>Use <code>{name}</code> to include member's first name</li>
+                    <li>Use <code>{full_name}</code> for full name</li>
+                    <li>Keep messages under 160 characters for 1 SMS</li>
+                    <li>Messages over 160 chars will be split into multiple SMS</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const groupOptions = {
+    gender: ['Male', 'Female'],
+    category: ['Adult', 'Youth', 'Child'],
+    department: {{ departments | tojson }}
+};
+
+// Toggle recipient selection
+document.querySelectorAll('input[name="recipient_type"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.getElementById('groupSelection').classList.add('d-none');
+        document.getElementById('memberSelection').classList.add('d-none');
+        
+        if (this.value === 'group') {
+            document.getElementById('groupSelection').classList.remove('d-none');
+        } else if (this.value === 'selected') {
+            document.getElementById('memberSelection').classList.remove('d-none');
+        }
+    });
+});
+
+// Update group value options
+document.getElementById('groupType').addEventListener('change', function() {
+    const valueSelect = document.getElementById('groupValue');
+    valueSelect.innerHTML = '<option value="">Select Value</option>';
+    
+    if (this.value && groupOptions[this.value]) {
+        groupOptions[this.value].forEach(opt => {
+            valueSelect.innerHTML += `<option value="${opt}">${opt}</option>`;
+        });
+    }
+});
+
+// Member search
+document.getElementById('memberSearch').addEventListener('input', function() {
+    const search = this.value.toLowerCase();
+    document.querySelectorAll('.form-check').forEach(div => {
+        const label = div.querySelector('label').textContent.toLowerCase();
+        div.style.display = label.includes(search) ? '' : 'none';
+    });
+});
+
+// Select/Deselect all
+function selectAll() {
+    document.querySelectorAll('.member-checkbox:not([style*="display: none"])').forEach(cb => cb.checked = true);
+    updateSelectedCount();
+}
+
+function deselectAll() {
+    document.querySelectorAll('.member-checkbox').forEach(cb => cb.checked = false);
+    updateSelectedCount();
+}
+
+function updateSelectedCount() {
+    const count = document.querySelectorAll('.member-checkbox:checked').length;
+    document.getElementById('selectedCount').textContent = count + ' selected';
+}
+
+document.querySelectorAll('.member-checkbox').forEach(cb => {
+    cb.addEventListener('change', updateSelectedCount);
+});
+
+// Load template
+function loadTemplate() {
+    const template = document.getElementById('template').value;
+    if (template) {
+        document.getElementById('message').value = template;
+        updatePreview();
+    }
+}
+
+// Update preview and character count
+function updatePreview() {
+    const message = document.getElementById('message').value;
+    const preview = message
+        .replace(/{name}/g, 'John')
+        .replace(/{full_name}/g, 'John Doe');
+    
+    document.getElementById('messagePreview').innerHTML = preview || '<em class="text-muted">Your message preview will appear here...</em>';
+    document.getElementById('charCount').textContent = message.length;
+    document.getElementById('smsCount').textContent = Math.ceil(message.length / 160) || 0;
+}
+
+// Confirm send
+function confirmSend() {
+    const recipientType = document.querySelector('input[name="recipient_type"]:checked').value;
+    let message = 'Are you sure you want to send this message';
+    
+    if (recipientType === 'all') {
+        message += ' to ALL members?';
+    } else if (recipientType === 'selected') {
+        const count = document.querySelectorAll('.member-checkbox:checked').length;
+        message += ` to ${count} selected members?`;
+    } else {
+        message += '?';
+    }
+    
+    return confirm(message);
+}
+</script>
+{% endblock %}
