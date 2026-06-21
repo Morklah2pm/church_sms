@@ -11,8 +11,8 @@ class Config:
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     
     # Velstack SMS Configuration (ONLY PROVIDER)
-    VELSTACK_API_KEY = os.environ.get('VELSTACK_API_KEY') or ''
-    VELSTACK_SENDER_ID = os.environ.get('VELSTACK_SENDER_ID') or 'CHURCH'
+    VELSTACK_API_KEY = os.environ.get('VELSTACK_API_KEY') or 'sk_live_NLivjrgZNpuo1gjySSaPAXrEBhzeDzB9BycFSQVv'
+    VELSTACK_SENDER_ID = os.environ.get('VELSTACK_SENDER_ID') or 'RRC'
     
     # Stripe Configuration
     STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY') or ''

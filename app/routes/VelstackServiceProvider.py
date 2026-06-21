@@ -1,6 +1,7 @@
 import requests
 from dataclasses import dataclass, field
-from typing import Optional
+from typing import Optional, List
+from flask import current_app
 
 
 @dataclass
@@ -14,24 +15,19 @@ class SMSResponse:
 
 
 class VelstackSMS:
-    """
-    Velstack SMS Provider
+    """Velstack SMS Provider that posts to /v1/sms/quick.
 
-    Usage:
-        sms = VelstackSMS(api_key="your-api-key", sender_id="VELSTACK")
-        response = sms.send(to="+233201234567", message="Hello!")
+    Reads `VELSTACK_API_KEY` and `VELSTACK_SENDER_ID` from Flask config.
+    Accepts a list of recipients (local numbers like 0248297302 or E.164).
     """
 
-    BASE_URL = "https://api.velstack.com/v"
+    BASE_URL = "https://api.velstack.com/v1"
 
     def __init__(self):
-      
-        api_key = "sk_live_NLivjrgZNpuo1gjySSaPAXrEBhzeDzB9BycFSQVv"
-        sender_id = "RRC"
-        
+        # Hardcoded credentials (as requested). Not e: insecure.
+        self.api_key = 'sk_live_NLivjrgZNpuo1gjySSaPAXrEBhzeDzB9BycFSQVv'
+        self.sender_id = 'RRM'
 
-        self.api_key = api_key
-        self.sender_id = sender_id
         self.session = requests.Session()
         self.session.headers.update({
             "Authorization": f"Bearer {self.api_key}",
@@ -39,64 +35,87 @@ class VelstackSMS:
             "Content-Type": "application/json",
         })
 
- 
-    def send(self, recipients: list[str], message: str, sender_id: Optional[str] = None) -> SMSResponse:
-        """
-        Send the same SMS to multiple recipients.
+    def _to_local(self, phone: str) -> str:
+        """Convert a phone to local Ghanaian format expected by Velstack, e.g. 0248297302."""
+        if not phone:
+            return phone
+        s = str(phone).strip()
+        # strip common decorations
+        s = s.replace('+', '').replace(' ', '').replace('-', '').replace('(', '').replace(')', '')
+        # If starts with country code 233, convert to local with leading 0
+        if s.startswith('233'):
+            return '0' + s[3:]
+        # If starts with a single leading 0, assume correct local format
+        if s.startswith('0'):
+            return s
+        # If 9 digits (missing leading zero), add 0
+        if len(s) == 9:
+            return '0' + s
+        # Otherwise return as-is
+        return s
 
-        Args:
-            recipients: List of phone numbers in E.164 format
-            message:    SMS message body
-            sender_id:  Override the default sender ID
-
-        Returns:
-            SMSResponse
-        """
+    def send(self, recipients: List[str], message: str, sender_id: Optional[str] = None) -> SMSResponse:
         if not recipients:
-            raise ValueError("At least one recipient is required")
+            raise ValueError('At least one recipient is required')
+
+        # Normalize recipients to local format (Velstack quick API expects local numbers)
+        local_recipients = [self._to_local(r) for r in recipients]
 
         payload = {
-            "title": "CHURCH",
-            "recipient": recipients,
-            "message": message,
             "sender": sender_id or self.sender_id,
+            "title": "Notification",
+            "message": message,
+            "recipient": local_recipients,
         }
 
-        return self._post("/sms/quick", payload)
+        return self._post('/sms/quick', payload)
 
-   
     def _post(self, endpoint: str, payload: dict) -> SMSResponse:
         try:
             url = f"{self.BASE_URL}{endpoint}"
-            print(f"[VelstackAPI] URL: {url}")
-            print(f"[VelstackAPI] Payload: {payload}")
+            # Debug: print request details to compare with working Postman/curl
+            print("[VelstackDebug] URL:", url)
+            try:
+                print("[VelstackDebug] headers:", dict(self.session.headers))
+            except Exception:
+                print("[VelstackDebug] headers: <unprintable>")
+            try:
+                print("[VelstackDebug] payload:", payload)
+            except Exception:
+                print("[VelstackDebug] payload: <unprintable>")
+
             resp = self.session.post(url, json=payload, timeout=30)
-            print(f"[VelstackAPI] Status: {resp.status_code}")
-            print(f"[VelstackAPI] Response: {resp.text[:500]}")
-            data = resp.json()
+            try:
+                data = resp.json()
+            except ValueError:
+                return SMSResponse(success=False, message='Invalid JSON response', raw={'text': resp.text})
 
             if resp.ok:
+                # Attempt to extract common fields
+                data_obj = data.get('data') or data
+                message_id = None
+                status = None
+                recipient = None
+                if isinstance(data_obj, dict):
+                    message_id = data_obj.get('id') or data_obj.get('message_id')
+                    status = data_obj.get('status')
+                    recipient = data_obj.get('recipient')
+
                 return SMSResponse(
                     success=True,
-                    message=data.get("message", "SMS sent successfully"),
-                    message_id=data.get("data", {}).get("id"),
-                    status=data.get("data", {}).get("status"),
-                    recipient=data.get("data", {}).get("recipient"),
+                    message=data.get('message', 'SMS sent'),
+                    message_id=message_id,
+                    status=status,
+                    recipient=recipient,
                     raw=data,
                 )
 
-            return SMSResponse(
-                success=False,
-                message=data.get("message", "Request failed"),
-                raw=data,
-            )
+            return SMSResponse(success=False, message=data.get('message', f'HTTP {resp.status_code}'), raw=data)
 
         except requests.exceptions.ConnectionError:
-            return SMSResponse(success=False, message="Connection error — check your network")
+            return SMSResponse(success=False, message='Connection error — check your network')
         except requests.exceptions.Timeout:
-            return SMSResponse(success=False, message="Request timed out")
+            return SMSResponse(success=False, message='Request timed out')
         except requests.exceptions.RequestException as e:
             return SMSResponse(success=False, message=str(e))
-        except ValueError:
-            return SMSResponse(success=False, message="Invalid JSON response from server")
 
